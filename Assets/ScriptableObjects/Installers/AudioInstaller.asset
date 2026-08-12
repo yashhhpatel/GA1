@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ffeca40a957241b4abb70df0a11dcc42, type: 3}
+  m_Script: {fileID: 11500000, guid: 37433a9fa7f66cd49a82ac3fdb7914a6, type: 3}
   m_Name: AudioInstaller
   m_EditorClassIdentifier: PuzzleGame.Managers::PuzzleGame.Managers.Installers.AudioInstaller
   installOrder: 20

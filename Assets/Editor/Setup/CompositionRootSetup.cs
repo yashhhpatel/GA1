@@ -89,7 +89,45 @@ namespace PuzzleGame.Editor.Setup
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+
+            VerifyInstallersResolve(bootstrapConfig);
             Debug.Log($"[Setup] Composition root wired with {installers.Count} installers.");
+        }
+
+        /// <summary>
+        /// Re-reads the saved config and checks that every installer slot still resolves.
+        /// <para>
+        /// This exists because of a failure that reached a shipped player build undetected: three
+        /// installers shared one source file, so Unity could not resolve their script reference, their
+        /// assets deserialized to null, and the bootstrapper skipped them. Compilation passed, the tests
+        /// passed, the player built — and the game booted into a shell with no scene service. A
+        /// serialized reference that survives the editor session but not a reload is invisible to every
+        /// other kind of check, so it gets its own.
+        /// </para>
+        /// </summary>
+        private static void VerifyInstallersResolve(BootstrapConfig bootstrapConfig)
+        {
+            IReadOnlyList<ServiceInstaller> installers = bootstrapConfig.Installers;
+            var empty = new List<int>();
+
+            for (int i = 0; i < installers.Count; i++)
+            {
+                if (installers[i] == null)
+                {
+                    empty.Add(i);
+                }
+            }
+
+            if (empty.Count == 0)
+            {
+                return;
+            }
+
+            Debug.LogError(
+                $"[Setup] {empty.Count} installer slot(s) on BootstrapConfig do not resolve " +
+                $"(indices {string.Join(", ", empty)}). The game will boot with missing services. " +
+                "The usual cause is a ScriptableObject class whose file name does not match its type " +
+                "name — Unity cannot bind a script reference for those.", bootstrapConfig);
         }
 
         /// <summary>

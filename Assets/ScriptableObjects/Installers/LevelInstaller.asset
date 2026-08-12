@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 9e8e425c8f9bed448b95f3e61ec477a0, type: 3}
   m_Name: LevelInstaller
-  m_EditorClassIdentifier: PuzzleGame.Managers:PuzzleGame.Managers.Installers:LevelInstaller
-  installOrder: 0
-  levelDatabase: {fileID: 0}
-  gameConfig: {fileID: 0}
+  m_EditorClassIdentifier: PuzzleGame.Managers::PuzzleGame.Managers.Installers.LevelInstaller
+  installOrder: 40
+  levelDatabase: {fileID: 11400000, guid: c93de757540280841aeeada92949bc48, type: 2}
+  gameConfig: {fileID: 11400000, guid: ca3bc0e64e27f0e48ba7c2b49d1bc47b, type: 2}

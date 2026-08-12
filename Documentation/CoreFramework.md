@@ -148,8 +148,33 @@ time*, so one that runs too early throws:
 Run `Tools > PuzzleGame > Wire Composition Root` to (re)generate and connect all of it. It only fills
 empty reference slots, so a reference you deliberately swapped survives a re-run.
 
+## One installer per file
+
+Every `ServiceInstaller` subclass lives in a file named after it. This is not style — it is load-bearing.
+
+Unity binds a `ScriptableObject` asset to its script by matching the type name to the file name. Three
+installers (`LevelInstaller`, `SceneInstaller`, `GameInstaller`) originally shared one
+`SubsystemInstallers.cs`, so their assets serialized a script reference Unity could not resolve. The
+consequences were entirely silent:
+
+- the assets deserialized to `null` at runtime, and the bootstrapper skipped those slots;
+- `AssetDatabase.LoadAssetAtPath` could not find them either, so the setup tool recreated them on every
+  run, issuing fresh GUIDs and quietly invalidating the references `BootstrapConfig` already held.
+
+Compilation passed. The tests passed. The player built and shipped a 96 MB executable. The game booted
+into a shell with no scene service and stopped at `[Bootstrap] No ISceneService was registered`.
+
+Nothing short of *running the built player* would have caught it, which is why that is now part of
+verification rather than an afterthought. `CompositionRootSetup.VerifyInstallersResolve` re-reads the
+saved config after writing it and reports any slot that fails to resolve.
+
 ## Verification
 
-- **Player build:** Windows standalone, 96 MB, succeeded.
-- **Tests:** 79 EditMode tests passing.
-- **Setup:** the whole wizard runs headlessly via `-executeMethod`, so a fresh clone is verifiable in CI.
+| Check | Result |
+|---|---|
+| Player build (Windows standalone) | Succeeded, 96 MB |
+| EditMode tests | 79/79 passing |
+| Runtime boot | 8/8 installers, ready in 0.94s, enters MainMenu, no errors |
+| Headless setup | Whole wizard runs via `-executeMethod`, so a fresh clone is CI-verifiable |
+
+The boot check is the one that matters most: a green build is not evidence that the game runs.
