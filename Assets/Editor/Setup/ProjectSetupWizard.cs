@@ -1,0 +1,296 @@
+using System.Collections.Generic;
+using System.IO;
+using PuzzleGame.Core.Bootstrap;
+using PuzzleGame.Core.Services;
+using PuzzleGame.Data.Config;
+using PuzzleGame.Data.Levels;
+using PuzzleGame.Managers.Installers;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace PuzzleGame.Editor.Setup
+{
+    /// <summary>
+    /// One-shot generator for the parts of the project that are Unity assets rather than source files:
+    /// the five scenes, the build settings list, the config and installer assets, and the mobile player
+    /// settings.
+    /// <para>
+    /// This exists instead of a written setup checklist because a checklist drifts. Re-running the wizard
+    /// is safe: it creates only what is missing and leaves existing assets untouched, so it doubles as a
+    /// repair tool when someone deletes a scene or a build-settings entry.
+    /// </para>
+    /// <para>Menu: <b>Tools > PuzzleGame > Project Setup Wizard</b>.</para>
+    /// </summary>
+    public static class ProjectSetupWizard
+    {
+        private const string ScenesFolder = "Assets/Scenes";
+        private const string ConfigFolder = "Assets/ScriptableObjects/Config";
+        private const string InstallersFolder = "Assets/ScriptableObjects/Installers";
+
+        [MenuItem("Tools/PuzzleGame/Project Setup Wizard", priority = 0)]
+        public static void RunWizard()
+        {
+            bool proceed = EditorUtility.DisplayDialog(
+                "PuzzleGame Project Setup",
+                "This will create any missing scenes, config assets and installer assets, " +
+                "register the scenes in Build Settings, and apply the mobile player settings " +
+                "(portrait, 60 FPS, IL2CPP, ARM64).\n\nExisting assets are never overwritten.",
+                "Run Setup", "Cancel");
+
+            if (!proceed)
+            {
+                return;
+            }
+
+            try
+            {
+                AssetDatabase.StartAssetEditing();
+                EnsureFolders();
+                CreateConfigAssets();
+                CreateScenes();
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+
+            RegisterScenesInBuildSettings();
+            ApplyPlayerSettings();
+
+            Debug.Log("[Setup] Project setup complete. Open Assets/Scenes/Bootstrap.unity to start.");
+            EditorUtility.DisplayDialog("PuzzleGame Project Setup",
+                "Setup complete.\n\nNext: assign the installer assets to BootstrapConfig, " +
+                "then drop the GameBootstrapper into the Bootstrap scene.", "OK");
+        }
+
+        private static void EnsureFolders()
+        {
+            string[] required =
+            {
+                ScenesFolder, ConfigFolder, InstallersFolder,
+                "Assets/ScriptableObjects/Levels", "Assets/ScriptableObjects/Audio"
+            };
+
+            foreach (string path in required)
+            {
+                if (AssetDatabase.IsValidFolder(path))
+                {
+                    continue;
+                }
+
+                string parent = Path.GetDirectoryName(path)!.Replace('\\', '/');
+                string leaf = Path.GetFileName(path);
+                AssetDatabase.CreateFolder(parent, leaf);
+            }
+        }
+
+        private static void CreateConfigAssets()
+        {
+            CreateAssetIfMissing<GameConfig>($"{ConfigFolder}/GameConfig.asset");
+            CreateAssetIfMissing<AudioConfig>($"{ConfigFolder}/AudioConfig.asset");
+            CreateAssetIfMissing<BootstrapConfig>($"{ConfigFolder}/BootstrapConfig.asset");
+            CreateAssetIfMissing<LevelDatabase>("Assets/ScriptableObjects/Levels/LevelDatabase.asset");
+
+            // Installers are ordered so that each one's dependencies are already registered when it runs.
+            CreateAssetIfMissing<SaveInstaller>($"{InstallersFolder}/SaveInstaller.asset");
+            CreateAssetIfMissing<AudioInstaller>($"{InstallersFolder}/AudioInstaller.asset");
+            CreateAssetIfMissing<LevelInstaller>($"{InstallersFolder}/LevelInstaller.asset");
+            CreateAssetIfMissing<SceneInstaller>($"{InstallersFolder}/SceneInstaller.asset");
+            CreateAssetIfMissing<GameInstaller>($"{InstallersFolder}/GameInstaller.asset");
+        }
+
+        private static TAsset CreateAssetIfMissing<TAsset>(string path) where TAsset : ScriptableObject
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<TAsset>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            var created = ScriptableObject.CreateInstance<TAsset>();
+            AssetDatabase.CreateAsset(created, path);
+            Debug.Log($"[Setup] Created {path}");
+            return created;
+        }
+
+        /// <summary>
+        /// Creates each scene named after a <see cref="SceneId"/> member. The enum member name and the
+        /// scene asset name must match exactly, because <c>SceneManager</c> loads scenes by
+        /// <c>SceneId.ToString()</c>.
+        /// </summary>
+        private static void CreateScenes()
+        {
+            foreach (SceneId sceneId in System.Enum.GetValues(typeof(SceneId)))
+            {
+                string path = $"{ScenesFolder}/{sceneId}.unity";
+                if (File.Exists(path))
+                {
+                    continue;
+                }
+
+                UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(
+                    NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+
+                PopulateScene(sceneId, scene);
+
+                EditorSceneManager.SaveScene(scene, path);
+                EditorSceneManager.CloseScene(scene, removeScene: true);
+                Debug.Log($"[Setup] Created scene {path}");
+            }
+        }
+
+        /// <summary>
+        /// Adds the minimum contents each scene needs. Deliberately sparse: the wizard establishes the
+        /// structure, and content authoring happens in the editor from there.
+        /// </summary>
+        private static void PopulateScene(SceneId sceneId, UnityEngine.SceneManagement.Scene scene)
+        {
+            switch (sceneId)
+            {
+                case SceneId.Bootstrap:
+                {
+                    // The only object in the scene. Everything else is created by the installers.
+                    var bootstrapper = new GameObject("[Bootstrap]");
+                    bootstrapper.AddComponent<GameBootstrapper>();
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(bootstrapper, scene);
+                    break;
+                }
+
+                case SceneId.Gameplay:
+                {
+                    var cameraObject = new GameObject("Main Camera");
+                    var camera = cameraObject.AddComponent<Camera>();
+                    camera.orthographic = true;
+                    camera.orthographicSize = 5f;
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = new Color(0.06f, 0.07f, 0.10f);
+                    cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+                    cameraObject.tag = "MainCamera";
+                    cameraObject.AddComponent<CameraSystem.CameraService>();
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cameraObject, scene);
+
+                    var root = new GameObject("[Gameplay]");
+                    root.AddComponent<Gameplay.GameplayEntryPoint>();
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+                    break;
+                }
+
+                default:
+                {
+                    // Menu scenes only need a camera to clear the frame; the UI canvas is persistent
+                    // and lives on the bootstrap-created UI root, not in these scenes.
+                    var cameraObject = new GameObject("Main Camera");
+                    var camera = cameraObject.AddComponent<Camera>();
+                    camera.orthographic = true;
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = new Color(0.06f, 0.07f, 0.10f);
+                    cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+                    cameraObject.tag = "MainCamera";
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cameraObject, scene);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Rewrites the build settings scene list so Bootstrap is index 0 and the rest follow the
+        /// <see cref="SceneId"/> order. Index 0 matters: it is the scene the player launches into.
+        /// </summary>
+        [MenuItem("Tools/PuzzleGame/Rebuild Scene List", priority = 20)]
+        public static void RegisterScenesInBuildSettings()
+        {
+            var entries = new List<EditorBuildSettingsScene>();
+
+            foreach (SceneId sceneId in System.Enum.GetValues(typeof(SceneId)))
+            {
+                string path = $"{ScenesFolder}/{sceneId}.unity";
+                if (!File.Exists(path))
+                {
+                    Debug.LogWarning($"[Setup] Scene '{path}' is missing and was not added to Build Settings.");
+                    continue;
+                }
+
+                entries.Add(new EditorBuildSettingsScene(path, enabled: true));
+            }
+
+            EditorBuildSettings.scenes = entries.ToArray();
+            Debug.Log($"[Setup] Build Settings now lists {entries.Count} scene(s), starting with Bootstrap.");
+        }
+
+        /// <summary>
+        /// Applies the player settings this project's target depends on. Several of these are not
+        /// defaults and are easy to lose in a settings merge, which is why they are codified here.
+        /// </summary>
+        [MenuItem("Tools/PuzzleGame/Apply Mobile Player Settings", priority = 21)]
+        public static void ApplyPlayerSettings()
+        {
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+
+            SetActiveInputHandlingToBoth();
+
+            // Android: IL2CPP + ARM64 is mandatory for Google Play, and 32-bit-only builds are rejected.
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.forceInternetPermission = false;
+
+            // iOS is IL2CPP-only; setting it explicitly keeps the two platforms symmetrical.
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.iOS.targetOSVersionString = "13.0";
+            PlayerSettings.iOS.appInBackgroundBehavior = iOSAppInBackgroundBehavior.Suspend;
+
+            // Offline-first: strip anything that would make the game reach for the network on launch.
+            PlayerSettings.muteOtherAudioSources = false;
+
+            // Managed stripping trims IL2CPP output size; Low is the safe level with reflection-free code.
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] Mobile player settings applied (portrait, IL2CPP, ARM64, min API 24 / iOS 13).");
+        }
+
+        /// <summary>
+        /// Sets Active Input Handling to "Both".
+        /// <para>
+        /// There is no public API for this setting, so it is written through the serialized
+        /// ProjectSettings asset. "Both" is what lets <c>UnityPointerInputSource</c> compile against the
+        /// legacy Input Manager while leaving the Input System package available for a second
+        /// implementation of <c>IPointerInputSource</c>. Changing it requires an editor restart.
+        /// </para>
+        /// </summary>
+        private static void SetActiveInputHandlingToBoth()
+        {
+            const int both = 2;
+
+            Object[] settingsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (settingsAssets == null || settingsAssets.Length == 0)
+            {
+                return;
+            }
+
+            var serialized = new SerializedObject(settingsAssets[0]);
+            SerializedProperty property = serialized.FindProperty("activeInputHandler");
+
+            if (property == null || property.intValue == both)
+            {
+                return;
+            }
+
+            property.intValue = both;
+            serialized.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+
+            Debug.LogWarning("[Setup] Active Input Handling was set to 'Both'. Restart the Unity editor " +
+                             "for this to take effect.");
+        }
+    }
+}

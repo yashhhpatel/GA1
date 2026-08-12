@@ -1,0 +1,23 @@
+{
+    "name": "PuzzleGame.Managers",
+    "rootNamespace": "PuzzleGame.Managers",
+    "references": [
+        "PuzzleGame.Core",
+        "PuzzleGame.Data",
+        "PuzzleGame.Utilities",
+        "PuzzleGame.Save",
+        "PuzzleGame.Audio",
+        "PuzzleGame.Input",
+        "PuzzleGame.CameraSystem",
+        "PuzzleGame.Effects"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

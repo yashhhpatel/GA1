@@ -1,0 +1,17 @@
+{
+    "name": "PuzzleGame.Input",
+    "rootNamespace": "PuzzleGame.Input",
+    "references": [
+        "PuzzleGame.Core",
+        "PuzzleGame.Utilities"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

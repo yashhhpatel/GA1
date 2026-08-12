@@ -1,0 +1,28 @@
+{
+    "name": "PuzzleGame.Editor",
+    "rootNamespace": "PuzzleGame.Editor",
+    "references": [
+        "PuzzleGame.Core",
+        "PuzzleGame.Data",
+        "PuzzleGame.Utilities",
+        "PuzzleGame.Save",
+        "PuzzleGame.Audio",
+        "PuzzleGame.Input",
+        "PuzzleGame.CameraSystem",
+        "PuzzleGame.Effects",
+        "PuzzleGame.UI",
+        "PuzzleGame.Managers",
+        "PuzzleGame.Gameplay"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

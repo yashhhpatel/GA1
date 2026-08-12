@@ -1,0 +1,19 @@
+{
+    "name": "PuzzleGame.Gameplay",
+    "rootNamespace": "PuzzleGame.Gameplay",
+    "references": [
+        "PuzzleGame.Core",
+        "PuzzleGame.Data",
+        "PuzzleGame.Utilities",
+        "PuzzleGame.CameraSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
