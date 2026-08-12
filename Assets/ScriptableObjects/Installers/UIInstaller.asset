@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: UIInstaller
   m_EditorClassIdentifier: PuzzleGame.UI::PuzzleGame.UI.Core.UIInstaller
   installOrder: 60
-  uiRootPrefab: {fileID: 7008307332307326782, guid: de1c4829bf4335548a6ec0ee5f6290e9, type: 3}
+  uiRootPrefab: {fileID: 6816543630675704502, guid: de1c4829bf4335548a6ec0ee5f6290e9, type: 3}
