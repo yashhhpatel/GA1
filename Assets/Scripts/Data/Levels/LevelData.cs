@@ -56,7 +56,7 @@ namespace PuzzleGame.Data.Levels
         public int MoveLimit => moveLimit;
         public float TimeLimitSeconds => timeLimitSeconds;
 
-        /// <summary>Score needed for <paramref name="starCount"/> stars (1..3). Returns <c>int.MaxValue</c> when undefined.</summary>
+        /// <inheritdoc />
         public int GetStarThreshold(int starCount)
         {
             int arrayIndex = starCount - 1;

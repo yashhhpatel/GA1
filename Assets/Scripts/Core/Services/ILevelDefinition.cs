@@ -31,6 +31,17 @@ namespace PuzzleGame.Core.Services
 
         /// <summary>Time budget in seconds. Zero means "untimed".</summary>
         float TimeLimitSeconds { get; }
+
+        /// <summary>
+        /// Score needed to earn <paramref name="starCount"/> stars, where <paramref name="starCount"/>
+        /// runs from 1 to 3. Returns <see cref="int.MaxValue"/> when the level does not define that tier.
+        /// <para>
+        /// Part of the abstraction rather than the concrete asset because the win condition itself is
+        /// "reach the one-star score": gameplay cannot decide whether a level has been cleared without
+        /// it, and gameplay must not reference the authoring format to find out.
+        /// </para>
+        /// </summary>
+        int GetStarThreshold(int starCount);
     }
 
     /// <summary>

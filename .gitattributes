@@ -1,0 +1,35 @@
+# Normalize line endings in the repository; check out with the platform's native endings.
+* text=auto
+
+# Unity serializes scenes, prefabs and assets as YAML with LF endings. Forcing LF keeps them
+# byte-identical across platforms, and merge=unityyamlmerge lets Unity's Smart Merge tool resolve
+# conflicts in them instead of producing a corrupt scene.
+*.unity       text eol=lf merge=unityyamlmerge
+*.prefab      text eol=lf merge=unityyamlmerge
+*.asset       text eol=lf merge=unityyamlmerge
+*.meta        text eol=lf merge=unityyamlmerge
+*.mat         text eol=lf merge=unityyamlmerge
+*.anim        text eol=lf merge=unityyamlmerge
+*.controller  text eol=lf merge=unityyamlmerge
+*.physicMaterial2D text eol=lf merge=unityyamlmerge
+*.asmdef      text eol=lf
+
+# Source and docs
+*.cs   text diff=csharp
+*.json text
+*.md   text
+
+# Binary assets — never diffed, never line-ending converted.
+*.png  binary
+*.jpg  binary
+*.psd  binary
+*.fbx  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.ttf  binary
+*.otf  binary
+*.dll  binary
+*.so   binary
+*.a    binary
+*.unitypackage binary

@@ -4,7 +4,8 @@
     "references": [
         "PuzzleGame.Core",
         "PuzzleGame.Data",
-        "PuzzleGame.Utilities"
+        "PuzzleGame.Utilities",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

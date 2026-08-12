@@ -74,6 +74,48 @@ namespace PuzzleGame.Core.Events
         }
     }
 
+    /// <summary>
+    /// Raised whenever the player's standing in the current level changes — after a scored move, and
+    /// once per second while a timed level runs down.
+    /// <para>
+    /// This is the one piece of gameplay state the HUD needs, and it crosses an assembly boundary: the UI
+    /// assembly must not reference Gameplay, and Gameplay must not reach into a screen to set a label.
+    /// Publishing a snapshot keeps both true, and keeps the HUD working when there is no board at all,
+    /// which is what a level-select preview or a replay viewer needs.
+    /// </para>
+    /// </summary>
+    public readonly struct LevelProgressEvent : IGameEvent
+    {
+        public readonly int Score;
+
+        /// <summary>Score that clears the level, i.e. the one-star threshold.</summary>
+        public readonly int TargetScore;
+
+        /// <summary>Stars earned at the current score, 0..3.</summary>
+        public readonly int Stars;
+
+        /// <summary>Moves left, or <see cref="int.MaxValue"/> when the level does not limit moves.</summary>
+        public readonly int MovesRemaining;
+
+        /// <summary>Seconds left, or <see cref="float.PositiveInfinity"/> when the level is untimed.</summary>
+        public readonly float SecondsRemaining;
+
+        public LevelProgressEvent(int score, int targetScore, int stars, int movesRemaining, float secondsRemaining)
+        {
+            Score = score;
+            TargetScore = targetScore;
+            Stars = stars;
+            MovesRemaining = movesRemaining;
+            SecondsRemaining = secondsRemaining;
+        }
+
+        /// <summary>True when this level restricts the number of moves.</summary>
+        public bool HasMoveLimit => MovesRemaining != int.MaxValue;
+
+        /// <summary>True when this level is on a timer.</summary>
+        public bool HasTimeLimit => !float.IsPositiveInfinity(SecondsRemaining);
+    }
+
     /// <summary>Raised when a level ends without a win (out of moves, out of time, player quit).</summary>
     public readonly struct LevelFailedEvent : IGameEvent
     {

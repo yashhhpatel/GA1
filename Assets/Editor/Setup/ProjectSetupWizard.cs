@@ -44,6 +44,11 @@ namespace PuzzleGame.Editor.Setup
                 return;
             }
 
+            // Runs outside the batched asset edit below: the tile sprite is a real file that has to be
+            // written and imported before the prefab referencing it can be created, and imports are
+            // deferred while asset editing is paused.
+            GameplayAssetSetup.CreateGameplayAssets();
+
             try
             {
                 AssetDatabase.StartAssetEditing();
@@ -174,8 +179,10 @@ namespace PuzzleGame.Editor.Setup
                     UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cameraObject, scene);
 
                     var root = new GameObject("[Gameplay]");
-                    root.AddComponent<Gameplay.GameplayEntryPoint>();
+                    var entryPoint = root.AddComponent<Gameplay.GameplayEntryPoint>();
                     UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+
+                    WireBoard(entryPoint);
                     break;
                 }
 
@@ -193,6 +200,40 @@ namespace PuzzleGame.Editor.Setup
                     UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cameraObject, scene);
                     break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Creates the board renderer under the gameplay root and connects the generated assets to it.
+        /// <para>
+        /// The serialized fields involved are private, as they should be, so they are written through
+        /// <see cref="SerializedObject"/> rather than by widening their access for the sake of a setup
+        /// script.
+        /// </para>
+        /// </summary>
+        private static void WireBoard(Gameplay.GameplayEntryPoint entryPoint)
+        {
+            var boardObject = new GameObject("Board");
+            boardObject.transform.SetParent(entryPoint.transform, worldPositionStays: false);
+            var boardView = boardObject.AddComponent<Gameplay.View.BoardView>();
+
+            GameObject tilePrefab = GameplayAssetSetup.LoadTilePrefab();
+            Gameplay.BoardConfig boardConfig = GameplayAssetSetup.LoadBoardConfig();
+
+            var serializedView = new SerializedObject(boardView);
+            serializedView.FindProperty("tilePrefab").objectReferenceValue = tilePrefab;
+            serializedView.FindProperty("tileContainer").objectReferenceValue = boardObject.transform;
+            serializedView.ApplyModifiedPropertiesWithoutUndo();
+
+            var serializedEntryPoint = new SerializedObject(entryPoint);
+            serializedEntryPoint.FindProperty("boardView").objectReferenceValue = boardView;
+            serializedEntryPoint.FindProperty("boardConfig").objectReferenceValue = boardConfig;
+            serializedEntryPoint.ApplyModifiedPropertiesWithoutUndo();
+
+            if (tilePrefab == null || boardConfig == null)
+            {
+                Debug.LogWarning("[Setup] The gameplay assets were not found, so the board is only " +
+                                 "partly wired. Run Tools > PuzzleGame > Create Gameplay Assets and re-wire.");
             }
         }
 
