@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 009f1b7ed5d11f843bd7216127a43458, type: 3}
+  m_Name: BoardConfig
+  m_EditorClassIdentifier: PuzzleGame.Gameplay::PuzzleGame.Gameplay.BoardConfig
+  colorCount: 5
+  cellSize: 0.9
+  boardPadding: 0.5
+  palette:
+  - {r: 0.91, g: 0.3, b: 0.35, a: 1}
+  - {r: 0.25, g: 0.55, b: 0.95, a: 1}
+  - {r: 0.35, g: 0.78, b: 0.45, a: 1}
+  - {r: 0.98, g: 0.8, b: 0.25, a: 1}
+  - {r: 0.66, g: 0.44, b: 0.9, a: 1}
+  - {r: 0.97, g: 0.55, b: 0.2, a: 1}
+  swapDuration: 0.14
+  clearDuration: 0.16
+  fallDuration: 0.22
+  cascadePause: 0.08
+  shakeGroupThreshold: 5
+  shakeAmplitude: 0.12

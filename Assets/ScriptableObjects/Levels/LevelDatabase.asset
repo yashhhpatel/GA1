@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d164d3688050884ea59fccf2f39bf93, type: 3}
+  m_Name: LevelDatabase
+  m_EditorClassIdentifier: PuzzleGame.Data::PuzzleGame.Data.Levels.LevelDatabase
+  levels:
+  - {fileID: 11400000, guid: 5eabc6e6ad7aa9e499634bba6c363d26, type: 2}
+  - {fileID: 11400000, guid: 522b6c411a3897845a7f54e04091ae64, type: 2}
+  - {fileID: 11400000, guid: a6c6b5d394f99054b81e24b3ff2d5df5, type: 2}
+  - {fileID: 11400000, guid: b23661e2eba69be4cb921d8ec6452bed, type: 2}
+  - {fileID: 11400000, guid: e8bffcdd634a4f14a99ca2c35c66432a, type: 2}
+  - {fileID: 11400000, guid: bced2751dafe88d46b135f68400c2170, type: 2}
+  - {fileID: 11400000, guid: e0bccd6173b6a0145a465210bb15bb57, type: 2}
+  - {fileID: 11400000, guid: 7032ca8b1da855f419a6bc528b0a6420, type: 2}
+  - {fileID: 11400000, guid: 3041a3e37d1b31d4e870803456c6c715, type: 2}
+  - {fileID: 11400000, guid: 4ce2d3a7d9b3c254eb91a5f44a87998e, type: 2}
