@@ -52,6 +52,15 @@ crashlytics-build.properties
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 /[Ll]ibrary/com.unity.addressables/aa/*
 
+# Scratch scene the PlayMode test runner writes into Assets/ for each run. Normally cleaned up on
+# exit, but a run that is killed leaves it behind.
+/[Aa]ssets/InitTestScene*.unity
+/[Aa]ssets/InitTestScene*.unity.meta
+
+# Run metadata written into Assets/Resources by the performance testing package on every test run.
+/[Aa]ssets/[Rr]esources/PerformanceTestRun*.json
+/[Aa]ssets/[Rr]esources/PerformanceTestRun*.json.meta
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -8,7 +8,15 @@
         "PuzzleGame.Data",
         "PuzzleGame.Utilities",
         "PuzzleGame.Save",
-        "PuzzleGame.Gameplay"
+        "PuzzleGame.Gameplay",
+        "PuzzleGame.Managers",
+        "PuzzleGame.UI",
+        "PuzzleGame.Input",
+        "PuzzleGame.Effects",
+        "PuzzleGame.Audio",
+        "PuzzleGame.CameraSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

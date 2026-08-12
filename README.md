@@ -78,6 +78,22 @@ The gameplay rules carry no dependency on `UnityEngine`, so the entire rule set 
 gravity, cascades, scoring, the win condition, deadlock recovery — is covered without a scene or a single
 frame of play mode.
 
+`Assets/Tests/EditMode/Integration/` additionally checks the things unit tests structurally cannot: that
+the composition root is wired, that no asset loads with a missing script, that every button invokes a
+method that exists, and that every shipped level is winnable within its own move budget.
+
+### PlayMode end-to-end suite
+
+`Assets/Tests/PlayMode/` drives the real flow — boot, menu, level selection, a swipe through the actual
+input service, the result screens, restart. **It does not currently complete under `-batchmode`**: boot
+succeeds and the run then stops producing output without finishing, reproducibly, even for a single
+trivial test. Run it from **Window > General > Test Runner** until that is understood. It carries the
+`EndToEnd` category so a batch job can exclude it deliberately:
+
+```bash
+Unity.exe -batchmode -runTests -testPlatform PlayMode -testCategory "!EndToEnd"
+```
+
 ## Documentation
 
 - [Gameplay module](Documentation/GameplayModule.md) — board layers, the win condition, fairness

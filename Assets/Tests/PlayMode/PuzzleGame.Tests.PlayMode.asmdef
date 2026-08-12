@@ -1,0 +1,32 @@
+{
+    "name": "PuzzleGame.Tests.PlayMode",
+    "rootNamespace": "PuzzleGame.Tests.PlayMode",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "PuzzleGame.Core",
+        "PuzzleGame.Data",
+        "PuzzleGame.Utilities",
+        "PuzzleGame.Save",
+        "PuzzleGame.Gameplay",
+        "PuzzleGame.Managers",
+        "PuzzleGame.UI",
+        "PuzzleGame.Input",
+        "PuzzleGame.Effects",
+        "PuzzleGame.Audio",
+        "PuzzleGame.CameraSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
