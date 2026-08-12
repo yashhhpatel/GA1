@@ -109,12 +109,6 @@ namespace PuzzleGame.Managers
                 ui?.SetLoadingProgress(1f);
                 EventBus.Publish(new SceneLoadProgressEvent(scene, 1f));
 
-                if (collectGarbageBetweenScenes)
-                {
-                    await Resources.UnloadUnusedAssets();
-                    System.GC.Collect();
-                }
-
                 float elapsed = Time.realtimeSinceStartup - startTime;
                 if (elapsed < minimumLoadingScreenSeconds)
                 {
@@ -125,6 +119,21 @@ namespace PuzzleGame.Managers
                 while (!operation.isDone)
                 {
                     await Awaitable.NextFrameAsync();
+                }
+
+                // Cleanup runs *after* activation, never before it.
+                //
+                // Resources.UnloadUnusedAssets cannot complete while a scene load is parked with
+                // allowSceneActivation set to false: the unload waits on the pending activation, and the
+                // activation waits on this method to set the flag. Awaiting it above deadlocked the game
+                // permanently on its very first scene transition.
+                //
+                // Running it here still costs nothing visible, because the loading overlay is not
+                // dismissed until the finally block below.
+                if (collectGarbageBetweenScenes)
+                {
+                    await Resources.UnloadUnusedAssets();
+                    System.GC.Collect();
                 }
 
                 ActiveScene = scene;
