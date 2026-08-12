@@ -143,5 +143,16 @@ on screen. A match-3 test is only worth writing if the board it describes is rea
 ## Setup
 
 `Tools > PuzzleGame > Project Setup Wizard` generates the tile sprite, the tile prefab, `BoardConfig`,
-and a Gameplay scene with the board wired to the entry point. Re-running it is safe — nothing existing is
-overwritten — so it doubles as a repair tool.
+a ten-level starter campaign, and a Gameplay scene with the board wired to the entry point. Re-running it
+is safe — nothing existing is overwritten — so it doubles as a repair tool. `ProjectSetupWizard.RunSetup`
+is the dialog-free entry point for `-executeMethod`.
+
+### About the starter campaign
+
+`LevelContentSetup` generates ten levels: move budgets tightening from 30 to 20, with two timed levels
+swapped in so the pacing changes rather than only getting harder.
+
+**The star thresholds in it are derived, not tuned.** They are computed as 40% / 62% / 85% of
+`moveBudget × 250`, where 250 is an assumed average score per move. That is a defensible starting point
+from the score model, but it is not play data — expect to move these numbers after the first playtest.
+The assumption is a single constant, `LevelContentSetup.AssumedScorePerMove`, so it is cheap to revise.

@@ -11,8 +11,15 @@ and navigation, and a gameplay module that owns the puzzle. Neither knows the ot
 
 1. Open the project folder in Unity 6.
 2. Run **Tools > PuzzleGame > Project Setup Wizard**. It creates the five scenes, the config and
-   installer assets, the tile sprite and prefab, registers the build settings scene list, and applies the
-   mobile player settings. Re-running it is safe — it never overwrites what already exists.
+   installer assets, the tile sprite and prefab, a ten-level starter campaign, registers the build
+   settings scene list, and applies the mobile player settings. Re-running it is safe — it never
+   overwrites what already exists, so it doubles as a repair tool.
+
+   The same setup runs headlessly, which is what CI should call on a fresh clone:
+
+   ```bash
+   Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod PuzzleGame.Editor.Setup.ProjectSetupWizard.RunSetup -logFile setup.log
+   ```
 3. Restart the editor if the wizard reports that Active Input Handling changed.
 4. Open `Assets/Scenes/Bootstrap.unity` and press Play. From any other scene, use
    **Tools > PuzzleGame > Play From Bootstrap** — services are installed at bootstrap, and entering play

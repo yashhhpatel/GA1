@@ -44,6 +44,24 @@ namespace PuzzleGame.Editor.Setup
                 return;
             }
 
+            RunSetup();
+
+            EditorUtility.DisplayDialog("PuzzleGame Project Setup",
+                "Setup complete.\n\nNext: assign the installer assets to BootstrapConfig, " +
+                "then drop the GameBootstrapper into the Bootstrap scene.", "OK");
+        }
+
+        /// <summary>
+        /// The setup itself, with no dialogs.
+        /// <para>
+        /// Split out so it can be driven headlessly:
+        /// <c>Unity.exe -batchmode -quit -executeMethod PuzzleGame.Editor.Setup.ProjectSetupWizard.RunSetup</c>.
+        /// A setup step that only exists behind a menu item is a step CI cannot verify, and the first
+        /// time anyone finds out it broke is when a new clone will not run.
+        /// </para>
+        /// </summary>
+        public static void RunSetup()
+        {
             // Runs outside the batched asset edit below: the tile sprite is a real file that has to be
             // written and imported before the prefab referencing it can be created, and imports are
             // deferred while asset editing is paused.
@@ -54,7 +72,6 @@ namespace PuzzleGame.Editor.Setup
                 AssetDatabase.StartAssetEditing();
                 EnsureFolders();
                 CreateConfigAssets();
-                CreateScenes();
             }
             finally
             {
@@ -63,13 +80,18 @@ namespace PuzzleGame.Editor.Setup
                 AssetDatabase.Refresh();
             }
 
+            // Outside the batched edit: scenes are saved through the scene manager rather than the asset
+            // database, and creating one while asset editing is paused leaves the import in a half state.
+            CreateScenes();
+
+            // After the scenes exist, so the level assets and the database are written in one pass and
+            // the campaign is registered before anything tries to read it.
+            LevelContentSetup.CreateStarterLevels();
+
             RegisterScenesInBuildSettings();
             ApplyPlayerSettings();
 
             Debug.Log("[Setup] Project setup complete. Open Assets/Scenes/Bootstrap.unity to start.");
-            EditorUtility.DisplayDialog("PuzzleGame Project Setup",
-                "Setup complete.\n\nNext: assign the installer assets to BootstrapConfig, " +
-                "then drop the GameBootstrapper into the Bootstrap scene.", "OK");
         }
 
         private static void EnsureFolders()
@@ -129,6 +151,19 @@ namespace PuzzleGame.Editor.Setup
         /// </summary>
         private static void CreateScenes()
         {
+            // Additive creation throws "Cannot create a new scene additively with an untitled scene
+            // unsaved", which is the state the editor is in on a fresh open and always in batch mode.
+            // Each scene is therefore built as the single open scene, and whatever the user had open is
+            // restored at the end.
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                Debug.LogWarning("[Setup] Scene creation was cancelled because open scenes were not saved.");
+                return;
+            }
+
+            string previousScenePath = EditorSceneManager.GetActiveScene().path;
+            bool createdAny = false;
+
             foreach (SceneId sceneId in System.Enum.GetValues(typeof(SceneId)))
             {
                 string path = $"{ScenesFolder}/{sceneId}.unity";
@@ -138,13 +173,18 @@ namespace PuzzleGame.Editor.Setup
                 }
 
                 UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(
-                    NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                    NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
                 PopulateScene(sceneId, scene);
 
                 EditorSceneManager.SaveScene(scene, path);
-                EditorSceneManager.CloseScene(scene, removeScene: true);
+                createdAny = true;
                 Debug.Log($"[Setup] Created scene {path}");
+            }
+
+            if (createdAny && !string.IsNullOrEmpty(previousScenePath))
+            {
+                EditorSceneManager.OpenScene(previousScenePath, OpenSceneMode.Single);
             }
         }
 
