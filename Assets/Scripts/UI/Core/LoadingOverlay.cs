@@ -35,6 +35,11 @@ namespace PuzzleGame.UI.Core
                  "that real load progress arrives in large, uneven jumps.")]
         private float progressSmoothing = 0.25f;
 
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Fade duration for the overlay itself. Uses unscaled time, so a transition started from " +
+                 "the pause menu still animates at Time.timeScale 0.")]
+        private float fadeSeconds = 0.2f;
+
         private CanvasGroup _canvasGroup;
         private Canvas _canvas;
         private float _targetProgress;
@@ -57,6 +62,69 @@ namespace PuzzleGame.UI.Core
                 _canvasGroup.interactable = visible;
             }
 
+            ApplyVisibility(visible);
+        }
+
+        /// <summary>
+        /// Fades the overlay in or out and returns when the fade has finished.
+        /// <para>
+        /// Raycast blocking is switched on at the <i>start</i> of a fade-in and off at the start of a
+        /// fade-out, rather than at the end of either. During a transition the screen is neither the old
+        /// UI nor the new one, and a tap that lands in that window reaches a button the player can no
+        /// longer see.
+        /// </para>
+        /// </summary>
+        public async Awaitable FadeAsync(bool visible)
+        {
+            if (_canvasGroup == null)
+            {
+                SetVisible(visible);
+                return;
+            }
+
+            if (visible)
+            {
+                _canvasGroup.blocksRaycasts = true;
+                _canvasGroup.interactable = true;
+                ApplyVisibility(true);
+            }
+            else
+            {
+                _canvasGroup.blocksRaycasts = false;
+                _canvasGroup.interactable = false;
+            }
+
+            float from = _canvasGroup.alpha;
+            float to = visible ? 1f : 0f;
+
+            if (fadeSeconds <= 0f || Mathf.Approximately(from, to))
+            {
+                _canvasGroup.alpha = to;
+                ApplyVisibility(visible);
+                return;
+            }
+
+            float elapsed = 0f;
+
+            while (elapsed < fadeSeconds)
+            {
+                // Unscaled: a transition started from the pause menu runs at Time.timeScale 0, and a
+                // fade driven by scaled time would hang there forever.
+                elapsed += Time.unscaledDeltaTime;
+                _canvasGroup.alpha = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / fadeSeconds));
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+            }
+
+            _canvasGroup.alpha = to;
+            ApplyVisibility(visible);
+        }
+
+        /// <summary>
+        /// Switches the canvas and this component's Update loop on or off, and resets progress on show.
+        /// Disabling the Canvas stops the overlay being drawn at all once it is hidden.
+        /// </summary>
+        private void ApplyVisibility(bool visible)
+        {
             if (_canvas != null)
             {
                 _canvas.enabled = visible;

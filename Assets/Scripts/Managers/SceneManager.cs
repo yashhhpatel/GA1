@@ -69,7 +69,13 @@ namespace PuzzleGame.Managers
             EventBus.Publish(new SceneLoadStartedEvent(scene));
 
             IUIService ui = ServiceLocator.TryGet(out IUIService uiService) ? uiService : null;
-            ui?.ShowLoadingOverlay();
+
+            // Awaited, not fire-and-forget: the scene must not be swapped until the cover is opaque.
+            if (ui != null)
+            {
+                await ui.ShowLoadingOverlayAsync();
+            }
+
             ui?.SetLoadingProgress(0f);
 
             float startTime = Time.realtimeSinceStartup;
@@ -128,8 +134,14 @@ namespace PuzzleGame.Managers
             finally
             {
                 // In a finally block so a load failure can never strand the player behind the overlay.
+                // IsLoading is cleared before the fade so a queued transition is not rejected for the
+                // duration of an animation that is purely cosmetic.
                 IsLoading = false;
-                ui?.HideLoadingOverlay();
+
+                if (ui != null)
+                {
+                    await ui.HideLoadingOverlayAsync();
+                }
             }
         }
 

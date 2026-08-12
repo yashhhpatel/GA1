@@ -45,9 +45,9 @@ namespace PuzzleGame.Editor.Setup
         [MenuItem("Tools/PuzzleGame/Create Gameplay Assets", priority = 22)]
         public static void CreateGameplayAssets()
         {
-            EnsureFolder(SpriteFolder);
-            EnsureFolder(PrefabFolder);
-            EnsureFolder(ConfigFolder);
+            SetupFolders.EnsureFolder(SpriteFolder);
+            SetupFolders.EnsureFolder(PrefabFolder);
+            SetupFolders.EnsureFolder(ConfigFolder);
 
             CreateTileSprite();
             CreateTilePrefab();
@@ -173,16 +173,5 @@ namespace PuzzleGame.Editor.Setup
             Debug.Log($"[Setup] Created {BoardConfigPath}");
         }
 
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-            {
-                return;
-            }
-
-            string parent = Path.GetDirectoryName(path)!.Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
-        }
     }
 }

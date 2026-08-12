@@ -87,6 +87,20 @@ namespace PuzzleGame.Core.Services
         /// <summary>Hides the blocking loading overlay.</summary>
         void HideLoadingOverlay();
 
+        /// <summary>
+        /// Shows the loading overlay and returns once it has finished fading in — i.e. once the screen is
+        /// genuinely covered.
+        /// <para>
+        /// Scene loading must await this rather than the synchronous version. Swapping scenes while the
+        /// cover is still translucent shows the player the old scene being torn down, which is the exact
+        /// flicker the overlay exists to hide.
+        /// </para>
+        /// </summary>
+        Awaitable ShowLoadingOverlayAsync();
+
+        /// <summary>Fades the loading overlay out and returns once it is fully hidden.</summary>
+        Awaitable HideLoadingOverlayAsync();
+
         /// <summary>Drives the loading overlay's progress bar. <paramref name="progress"/> is 0..1.</summary>
         void SetLoadingProgress(float progress);
     }

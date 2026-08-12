@@ -88,6 +88,10 @@ namespace PuzzleGame.Editor.Setup
             // the campaign is registered before anything tries to read it.
             LevelContentSetup.CreateStarterLevels();
 
+            // Last: it consumes the configs, the level database and the scenes created above, and it
+            // writes the bootstrapper reference into the Bootstrap scene.
+            CompositionRootSetup.WireCompositionRoot();
+
             RegisterScenesInBuildSettings();
             ApplyPlayerSettings();
 

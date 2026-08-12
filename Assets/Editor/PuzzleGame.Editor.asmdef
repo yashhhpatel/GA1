@@ -12,7 +12,9 @@
         "PuzzleGame.Effects",
         "PuzzleGame.UI",
         "PuzzleGame.Managers",
-        "PuzzleGame.Gameplay"
+        "PuzzleGame.Gameplay",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: GameInstaller
   m_EditorClassIdentifier: PuzzleGame.Managers:PuzzleGame.Managers.Installers:GameInstaller
-  installOrder: 0
-  gameConfig: {fileID: 0}
+  installOrder: 70
+  gameConfig: {fileID: 11400000, guid: ca3bc0e64e27f0e48ba7c2b49d1bc47b, type: 2}

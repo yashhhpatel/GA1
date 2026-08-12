@@ -12,6 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51359f5d40ae32c43b796495c6722f13, type: 3}
   m_Name: BootstrapConfig
   m_EditorClassIdentifier: PuzzleGame.Core::PuzzleGame.Core.Bootstrap.BootstrapConfig
-  installers: []
+  installers:
+  - {fileID: 11400000, guid: 7a6f0cdc1b660864daf433791ede4b17, type: 2}
+  - {fileID: 11400000, guid: 87ad9d40598056548bc603d3d9187224, type: 2}
+  - {fileID: 11400000, guid: 4fa1034aa2cc0034f8cf247a41b6012f, type: 2}
+  - {fileID: 11400000, guid: 489a63b0a692aca48a565e9d3c0b1308, type: 2}
+  - {fileID: 11400000, guid: 4f172ae900873c14dbc037232c5cfafb, type: 2}
+  - {fileID: 11400000, guid: 62d6613ae12361149894323b5d639ec8, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
   firstScene: 1
   logTimings: 1

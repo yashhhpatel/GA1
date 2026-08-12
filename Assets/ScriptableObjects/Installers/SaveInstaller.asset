@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SaveInstaller
   m_EditorClassIdentifier: PuzzleGame.Managers::PuzzleGame.Managers.Installers.SaveInstaller
   installOrder: 0
-  gameConfig: {fileID: 0}
+  gameConfig: {fileID: 11400000, guid: ca3bc0e64e27f0e48ba7c2b49d1bc47b, type: 2}
   prettyPrintInEditor: 1

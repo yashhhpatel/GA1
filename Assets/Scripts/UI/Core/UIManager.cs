@@ -179,10 +179,7 @@ namespace PuzzleGame.UI.Core
         /// <inheritdoc />
         public void ShowLoadingOverlay()
         {
-            // Reference counted: a scene load inside another async flow must not let the inner one's
-            // completion tear the overlay away early.
-            _loadingRefCount++;
-            if (_loadingRefCount == 1)
+            if (AcquireLoadingOverlay())
             {
                 loadingOverlay?.SetVisible(true);
             }
@@ -191,11 +188,54 @@ namespace PuzzleGame.UI.Core
         /// <inheritdoc />
         public void HideLoadingOverlay()
         {
-            _loadingRefCount = Mathf.Max(0, _loadingRefCount - 1);
-            if (_loadingRefCount == 0)
+            if (ReleaseLoadingOverlay())
             {
                 loadingOverlay?.SetVisible(false);
             }
+        }
+
+        /// <inheritdoc />
+        public async Awaitable ShowLoadingOverlayAsync()
+        {
+            if (!AcquireLoadingOverlay() || loadingOverlay == null)
+            {
+                return;
+            }
+
+            await loadingOverlay.FadeAsync(true);
+        }
+
+        /// <inheritdoc />
+        public async Awaitable HideLoadingOverlayAsync()
+        {
+            if (!ReleaseLoadingOverlay() || loadingOverlay == null)
+            {
+                return;
+            }
+
+            await loadingOverlay.FadeAsync(false);
+        }
+
+        /// <summary>
+        /// Takes a reference on the overlay. Returns true only for the outermost acquisition, which is
+        /// the one that should actually run the fade.
+        /// <para>
+        /// Reference counted because a scene load can happen inside another async flow that also wants
+        /// the overlay up; without this, the inner flow's completion tears the cover away while the outer
+        /// one is still working.
+        /// </para>
+        /// </summary>
+        private bool AcquireLoadingOverlay()
+        {
+            _loadingRefCount++;
+            return _loadingRefCount == 1;
+        }
+
+        /// <summary>Releases a reference. Returns true when the last one is gone and the overlay should hide.</summary>
+        private bool ReleaseLoadingOverlay()
+        {
+            _loadingRefCount = Mathf.Max(0, _loadingRefCount - 1);
+            return _loadingRefCount == 0;
         }
 
         /// <inheritdoc />

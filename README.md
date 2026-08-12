@@ -55,6 +55,16 @@ Each folder is a separate assembly definition, and the reference graph is acycli
 - **Gameplay depends on the shell; the shell does not depend on gameplay.** The board reports what
   happened; the shell decides what it means.
 
+## Builds
+
+```bash
+Unity.exe -batchmode -nographics -quit -projectPath . -executeMethod PuzzleGame.Editor.Setup.BuildTools.BuildWindows -logFile build.log
+```
+
+`BuildTools.BuildAndroid` produces an APK with the shipping settings (IL2CPP, ARM64, portrait). Both
+exit non-zero on failure and print the build report's errors, so CI fails loudly rather than reporting a
+green run over a broken player.
+
 ## Tests
 
 EditMode tests live in `Assets/Tests/EditMode/`. Run them from **Window > General > Test Runner**, or

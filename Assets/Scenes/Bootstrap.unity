@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 987f7ed164cd32249ac96ae91487347f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PuzzleGame.Core::PuzzleGame.Core.Bootstrap.GameBootstrapper
-  bootstrapConfig: {fileID: 0}
+  bootstrapConfig: {fileID: 11400000, guid: e4df52445ace5df449b70bbbdf5a0b9f, type: 2}
   targetFrameRate: 60
   vSyncCount: 0
   minimumBootSeconds: 0.75

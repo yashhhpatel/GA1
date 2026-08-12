@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffeca40a957241b4abb70df0a11dcc42, type: 3}
   m_Name: AudioInstaller
   m_EditorClassIdentifier: PuzzleGame.Managers::PuzzleGame.Managers.Installers.AudioInstaller
-  installOrder: 0
-  audioConfig: {fileID: 0}
+  installOrder: 20
+  audioConfig: {fileID: 11400000, guid: 391646da2d1bf864c967de28909c4dff, type: 2}
